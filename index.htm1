@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemePlay - Бесплатная игра</title>
+    <style>
+        :root {
+            --bg-color: #0d0914;
+            --card-bg: #1c152b;
+            --primary: #b238ff;
+            --secondary: #ff4a8d;
+            --text-main: #ffffff;
+            --text-muted: #8b84a5;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .app-container {
+            background-color: #110c19;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #2a1f3d;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-bg);
+            padding: 5px 15px 5px 5px;
+            border-radius: 50px;
+            border: 1px solid #332552;
+            cursor: pointer;
+        }
+        .avatar-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+        }
+        .user-name {
+            font-weight: bold;
+            font-size: 14px;
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .balance-card {
+            background: linear-gradient(145deg, #1f1633, #161024);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #332552;
+            display: flex;
+            justify-content: space-between;
+        }
+        .balance-title { color: var(--text-muted); font-size: 12px; text-transform: uppercase; margin-bottom: 5px; }
+        .balance-amount { color: #4cd964; font-size: 22px; font-weight: bold; }
+        
+        .nav-tabs { display: flex; justify-content: space-between; margin-bottom: 20px; gap: 5px; }
+        .nav-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid #332552;
+            border-radius: 10px;
+            padding: 8px 5px;
+            flex: 1;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .nav-btn.active { background: linear-gradient(90deg, var(--primary), var(--secondary)); color: white; border: none; }
+        
+        .screen { display: none; }
+        .screen.active { display: block; }
+        
+        .roulette-card {
+            background: linear-gradient(180deg, #1c152b, #110c19);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            border: 1px solid #332552;
+            margin-bottom: 20px;
+        }
+        .meme-display { font-size: 80px; margin-bottom: 15px; transition: transform 0.1s; }
+        .meme-name { font-size: 20px; font-weight: bold; margin-bottom: 5px; min-height: 24px; }
+        .meme-rarity { font-size: 14px; margin-bottom: 20px; min-height: 18px; font-weight: bold; }
+        .spin-btn {
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            color: white; border: none; border-radius: 12px; padding: 15px;
+            font-size: 18px; font-weight: bold; width: 100%; cursor: pointer;
+            transition: 0.2s; box-shadow: 0 4px 15px rgba(178, 56, 255, 0.4);
+        }
+        .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Шкала редкостей */
+        .rarity-list {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 15px;
+            border: 1px solid #332552;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        .rarity-list div { display: flex; align-items: center; gap: 8px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        
+        .rar-common { color: #b0b0b0; }
+        .rar-rare { color: #007aff; }
+        .rar-super { color: #34c759; }
+        .rar-epic { color: #af52de; }
+        .rar-mythic { color: #ff9500; }
+        .rar-legend { color: #ff3b30; }
+        .rar-ultra { 
+            background: linear-gradient(90deg, red, orange, yellow, green, blue, indigo, violet);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900;
+        }
+
+        .inv-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--card-bg); border: 1px solid #332552;
+            border-radius: 12px; padding: 12px; margin-bottom: 10px;
+        }
+        .inv-item-left { display: flex; align-items: center; gap: 15px; }
+        .inv-icon { font-size: 30px; }
+        .inv-info h4 { margin: 0 0 4px 0; font-size: 16px; }
+        .inv-info span { font-size: 12px; }
+        .sell-btn {
+            background: #28a745; color: white; border: none; padding: 8px 12px;
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px; border-radius: 10px; background: var(--card-bg);
+            border: 1px solid #332552; color: white; box-sizing: border-box; outline: none;
+        }
+        .save-btn { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; margin-bottom: 20px;}
+
+        #toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #28a745; color: white; padding: 12px 24px; border-radius: 30px;
+            font-weight: bold; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; white-space: nowrap;
+        }
+
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="user-info" onclick="switchTab('profile', document.querySelectorAll('.nav-btn')[3])">
+            <div class="avatar-circle" id="ui-avatar">👤</div>
+            <div class="user-name" id="ui-name">Игрок</div>
+        </div>
+        <div class="logo" style="font-weight:bold; font-size: 20px;">MEME<span style="color:var(--primary)">play</span></div>
+    </div>
+
+    <div class="balance-card">
+        <div>
+            <div class="balance-title">💰 Баланс</div>
+            <div class="balance-amount" id="ui-balance">1000.00</div>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('home', this)">🏠 Главная</button>
+        <button class="nav-btn" onclick="switchTab('roulette', this)">🎰 Крутить</button>
+        <button class="nav-btn" onclick="switchTab('inventory', this)">🎒 Инвентарь</button>
+        <button class="nav-btn" onclick="switchTab('profile', this)">👤 Профиль</button>
+    </div>
+
+    <!-- ГЛАВНАЯ -->
+    <div id="home" class="screen active">
+        <div class="roulette-card" style="padding: 40px 20px;">
+            <div style="font-size: 60px; margin-bottom: 15px;">👑</div>
+            <h2 style="margin:0 0 10px 0;">Добро пожаловать!</h2>
+            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 25px;">Игра полностью бесплатная. Прокрут стоит 50$ игровых. Продавай мемы, чтобы играть дальше!</p>
+            <button class="spin-btn" onclick="switchTab('roulette', document.querySelectorAll('.nav-btn')[1])">🚀 НАЧАТЬ ИГРУ</button>
+        </div>
+    </div>
+
+    <!-- РУЛЕТКА -->
+    <div id="roulette" class="screen">
+        <div class="roulette-card">
+            <div class="meme-display" id="meme-icon">🐶</div>
+            <div class="meme-name" id="meme-name">Сигма пёс</div>
+            <div class="meme-rarity" id="meme-rarity">Испытай удачу</div>
+            <button class="spin-btn" id="spin-btn" onclick="spin()">✨ Крутим... (50$)</button>
+        </div>
+
+        <!-- Шкала редкостей -->
+        <div class="rarity-list">
+            <div><span class="dot" style="background:#b0b0b0;"></span> Обычный</div>
+            <div><span class="dot" style="background:#007aff;"></span> Редкий</div>
+            <div><span class="dot" style="background:#34c759;"></span> Сверх редкий</div>
+            <div><span class="dot" style="background:#af52de;"></span> Эпический</div>
+            <div><span class="dot" style="background:#ff9500;"></span> Мифический</div>
+            <div><span class="dot" style="background:#ff3b30;"></span> Легендарный</div>
+            <div style="grid-column: span 2; justify-content:center;"><span class="rar-ultra">🌈 Ультра легендарный</span></div>
+        </div>
+    </div>
+
+    <!-- ИНВЕНТАРЬ -->
+    <div id="inventory" class="screen">
+        <h3 style="margin-top:0;">Мои мемы</h3>
+        <div id="inventory-list">
+            <p style="color: var(--text-muted); text-align: center;">Инвентарь пуст. Крутите рулетку!</p>
+        </div>
+    </div>
+
+    <!-- ПРОФИЛЬ -->
+    <div id="profile" class="screen">
+        <h3 style="margin-top:0;">Настройки профиля</h3>
+        <div class="form-group">
+            <label>Ваше имя</label>
+            <input type="text" id="input-name" maxlength="15" placeholder="Введите имя...">
+        </div>
+        <div class="form-group">
+            <label>Выберите аватарку</label>
+            <select id="input-avatar">
+                <option value="👤">👤 Игрок</option>
+                <option value="😎">😎 Крутой</option>
+                <option value="🐶">🐶 Собака</option>
+                <option value="🐱">🐱 Кот</option>
+                <option value="🦊">🦊 Лис</option>
+                <option value="👽">👽 Пришелец</option>
+                <option value="🤖">🤖 Робот</option>
+            </select>
+        </div>
+        <button class="save-btn" onclick="saveProfile()">Сохранить профиль</button>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+    let state = {
+        balance: 1000.00,
+        name: "Игрок",
+        avatar: "👤",
+        inventory: []
+    };
+
+    const spinCost = 50;
+
+    const memes = [
+        { name: "Гигачад", icon: "🗿", rarity: "Ультра легендарный", class: "rar-ultra", chance: 1, basePrice: 5000 },
+        { name: "Доге", icon: "🐕", rarity: "Легендарный", class: "rar-legend", chance: 4, basePrice: 1000 },
+        { name: "Кот-программист", icon: "🐈‍⬛", rarity: "Мифический", class: "rar-mythic", chance: 10, basePrice: 300 },
+        { name: "Жаба-убийца", icon: "🐸", rarity: "Эпический", class: "rar-epic", chance: 15, basePrice: 150 },
+        { name: "Смеющийся кот", icon: "😹", rarity: "Сверх редкий", class: "rar-super", chance: 20, basePrice: 75 },
+        { name: "Сигма пёс", icon: "🐶", rarity: "Редкий", class: "rar-rare", chance: 20, basePrice: 55 },
+        { name: "Обычный мем", icon: "😐", rarity: "Обычный", class: "rar-common", chance: 30, basePrice: 45 }
+    ];
+
+    function showToast(msg, color = "#28a745") {
+        const toast = document.getElementById('toast');
+        toast.innerText = msg;
+        toast.style.background = color;
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+    }
+
+    function updateUI() {
+        document.getElementById('ui-balance').innerText = state.balance.toFixed(2);
+        document.getElementById('ui-name').innerText = state.name;
+        document.getElementById('ui-avatar').innerText = state.avatar;
+        document.getElementById('input-name').value = state.name;
+        document.getElementById('input-avatar').value = state.avatar;
+        renderInventory();
+    }
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        if (btn) btn.classList.add('active');
+    }
+
+    function getRandomMeme() {
+        const rand = Math.random() * 100;
+        let cumulative = 0;
+        for (let meme of memes) {
+            cumulative += meme.chance;
+            if (rand <= cumulative) return meme;
+        }
+        return memes[memes.length - 1];
+    }
+
+    let isSpinning = false;
+    function spin() {
+        if (isSpinning) return;
+        if (state.balance < spinCost) {
+            showToast("Нет денег! Продай мемы из инвентаря.", "#ff3b30");
+            return;
+        }
+
+        isSpinning = true;
+        state.balance -= spinCost;
+        updateUI();
+        
+        const spinBtn = document.getElementById('spin-btn');
+        const rouletteCard = document.querySelector('.roulette-card');
+        const memeIcon = document.getElementById('meme-icon');
+        const memeName = document.getElementById('meme-name');
+        const memeRarity = document.getElementById('meme-rarity');
+
+        spinBtn.disabled = true;
+        spinBtn.innerText = "Крутим...";
+        rouletteCard.classList.add('shake');
+        
+        let ticks = 0;
+        const tickInterval = setInterval(() => {
+            let randomMeme = memes[Math.floor(Math.random() * memes.length)];
+            memeIcon.innerText = randomMeme.icon;
+            memeName.innerText = "???";
+            memeRarity.innerText = "...";
+            ticks++;
+            
+            if (ticks > 10) {
+                clearInterval(tickInterval);
+                finishSpin();
+            }
+        }, 100);
+
+        function finishSpin() {
+            rouletteCard.classList.remove('shake');
+            const result = getRandomMeme();
+            
+            let wonMeme = JSON.parse(JSON.stringify(result));
+            wonMeme.id = Date.now();
+            wonMeme.price = Math.floor(wonMeme.basePrice * (1 + Math.random() * 0.2));
+
+            memeIcon.innerText = wonMeme.icon;
+            memeName.innerText = wonMeme.name;
+            memeRarity.innerText = wonMeme.rarity;
+            memeRarity.className = "meme-rarity " + wonMeme.class;
+            
+            state.inventory.push(wonMeme);
+            updateUI();
+            showToast(`Выбит: ${wonMeme.name} (${wonMeme.price}$)`);
+
+            isSpinning = false;
+            spinBtn.disabled = false;
+            spinBtn.innerText = `✨ Крутим... (${spinCost}$)`;
+        }
+    }
+
+    function renderInventory() {
+        const list = document.getElementById('inventory-list');
+        if (state.inventory.length === 0) {
+            list.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Инвентарь пуст. Крутите рулетку!</p>';
+            return;
+        }
+        
+        list.innerHTML = '';
+        state.inventory.sort((a, b) => b.price - a.price).forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'inv-item';
+            div.innerHTML = `
+                <div class="inv-item-left">
+                    <div class="inv-icon">${item.icon}</div>
+                    <div class="inv-info">
+                        <h4>${item.name}</h4>
+                        <span class="${item.class}">${item.rarity}</span>
+                    </div>
+                </div>
+                <button class="sell-btn" onclick="sellMeme(${item.id})">Продать ${item.price}$</button>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function sellMeme(id) {
+        const index = state.inventory.findIndex(m => m.id === id);
+        if (index !== -1) {
+            const item = state.inventory[index];
+            state.balance += item.price;
+            state.inventory.splice(index, 1);
+            updateUI();
+            showToast(`Продано: ${item.name} за ${item.price}$`, "#007aff");
+        }
+    }
+
+    function saveProfile() {
+        const newName = document.getElementById('input-name').value.trim();
+        const newAvatar = document.getElementById('input-avatar').value;
+        if (newName) state.name = newName;
+        state.avatar = newAvatar;
+        updateUI();
+        showToast("Профиль обновлен!");
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>
